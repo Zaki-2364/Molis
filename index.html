@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#FF8FAB" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Molis" />
+  <title>Molis 🌸 Pengingat Cantik</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=Quicksand:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Falling petals & hearts celebration canvas -->
+  <canvas id="celebrationCanvas" aria-hidden="true"></canvas>
+
+  <!-- Floating cute background decorations -->
+  <div class="bg-decorations" aria-hidden="true">
+    <span class="float-deco d1">🌸</span>
+    <span class="float-deco d2">💖</span>
+    <span class="float-deco d3">🎀</span>
+    <span class="float-deco d4">✨</span>
+    <span class="float-deco d5">🌷</span>
+  </div>
+
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="header-top">
+        <div class="brand">
+          <div class="mascot-avatar" title="Mochi si Pengingat Lucu">
+            <!-- Cute pink bunny-kitty SVG -->
+            <svg viewBox="0 0 80 80" class="mascot-svg" aria-hidden="true">
+              <ellipse cx="26" cy="20" rx="7" ry="15" transform="rotate(-12 26 20)" fill="#FFF8FA"/>
+              <ellipse cx="26" cy="21" rx="3.5" ry="9" transform="rotate(-12 26 21)" fill="#FFB3C6"/>
+              <ellipse cx="54" cy="20" rx="7" ry="15" transform="rotate(12 54 20)" fill="#FFF8FA"/>
+              <ellipse cx="54" cy="21" rx="3.5" ry="9" transform="rotate(12 54 21)" fill="#FFB3C6"/>
+              <circle cx="40" cy="46" r="24" fill="#FFF8FA"/>
+              <ellipse cx="26" cy="50" rx="4.5" ry="2.6" fill="#FFB3C6"/>
+              <ellipse cx="54" cy="50" rx="4.5" ry="2.6" fill="#FFB3C6"/>
+              <circle cx="31" cy="43" r="2.8" fill="#4A2033"/>
+              <circle cx="49" cy="43" r="2.8" fill="#4A2033"/>
+              <path d="M36 49 Q40 53 44 49" fill="none" stroke="#4A2033" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M40 25 L34 21 Q32 25 34 29 Z" fill="#FF5D8F"/>
+              <path d="M40 25 L46 21 Q48 25 46 29 Z" fill="#FF5D8F"/>
+              <circle cx="40" cy="25" r="2.5" fill="#FF2E79"/>
+            </svg>
+          </div>
+          <div>
+            <h1 id="greetingText">Selamat Pagi, Cantik 🌸</h1>
+            <p class="subtitle">Molis siap jagain semua tugas kamu biar nggak lupa 💕</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button id="soundToggleBtn" class="icon-btn" title="Suara efek aktif" aria-label="Toggle suara">🔊</button>
+          <button id="notifToggleBtn" class="icon-btn" title="Aktifkan notifikasi pengingat" aria-label="Toggle notifikasi">🔔</button>
+          <button id="shareWaBtn" class="icon-btn" title="Kirim rekap ke WhatsApp" aria-label="Kirim rekap ke WhatsApp">💌</button>
+          <button id="settingsBtn" class="icon-btn" title="Pengaturan & Personalisasi" aria-label="Pengaturan">⚙️</button>
+        </div>
+      </div>
+
+      <!-- Love Note Banner -->
+      <div class="love-note-card" id="loveNoteCard" title="Ketuk untuk ganti pesan semangat">
+        <span class="love-note-icon">🎀</span>
+        <p id="loveNoteText">Pelan-pelan aja ya cantik, satu per satu pasti beres! 💖</p>
+        <span class="love-note-tap">ketuk ✨</span>
+      </div>
+
+      <!-- Daily Love Progress Bar -->
+      <div class="progress-card">
+        <div class="progress-info">
+          <span class="progress-label">Progres Hari Ini</span>
+          <span class="progress-count" id="progressCount">0 / 0 beres</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Active Reminder Alert Banner (appears when a task is due) -->
+    <div id="dueAlertBanner" class="due-alert hidden" role="alert">
+      <div class="due-alert-content">
+        <span class="due-alert-emoji">⏰🌸</span>
+        <div>
+          <strong id="dueAlertTitle">Waktunya ngerjain tugas nih!</strong>
+          <p id="dueAlertTask"></p>
+        </div>
+      </div>
+      <button id="dueAlertClose" class="due-alert-close" aria-label="Tutup pengingat">Oke 💕</button>
+    </div>
+
+    <!-- Navigation Tabs & Category Filter -->
+    <nav class="filter-bar">
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" data-tab="today" role="tab">Hari Ini <span class="badge" id="badgeToday">0</span></button>
+        <button class="tab-btn" data-tab="upcoming" role="tab">Mendatang <span class="badge" id="badgeUpcoming">0</span></button>
+        <button class="tab-btn" data-tab="all" role="tab">Semua <span class="badge" id="badgeAll">0</span></button>
+        <button class="tab-btn" data-tab="done" role="tab">Beres 💖 <span class="badge" id="badgeDone">0</span></button>
+      </div>
+      <div class="category-pills" id="categoryFilterPills">
+        <button class="cat-pill active" data-cat="all">✨ Semua</button>
+        <button class="cat-pill" data-cat="kuliah">📚 Kerja/Kuliah</button>
+        <button class="cat-pill" data-cat="belanja">🛍️ Belanja</button>
+        <button class="cat-pill" data-cat="selfcare">🧴 Self-Care</button>
+        <button class="cat-pill" data-cat="janji">💌 Janji</button>
+        <button class="cat-pill" data-cat="lainnya">🎀 Lainnya</button>
+      </div>
+    </nav>
+
+    <!-- Task List Area -->
+    <main class="task-list-container" id="taskListContainer">
+      <ul class="task-list" id="taskList"></ul>
+
+      <!-- Cute Empty State -->
+      <div class="empty-state hidden" id="emptyState">
+        <div class="empty-mascot">🌸🐰💖</div>
+        <h2 id="emptyTitle">Yeay, belum ada tugas nih!</h2>
+        <p id="emptyDesc">Ketik di kolom chat bawah ya kalau ada yang mau diingetin ✨</p>
+      </div>
+    </main>
+
+    <!-- WhatsApp-style Chat Input Bar -->
+    <footer class="chat-composer">
+      <!-- Quick Options Row -->
+      <div class="composer-options">
+        <select id="inputCategory" class="mini-select" aria-label="Kategori tugas">
+          <option value="kuliah">📚 Kerja/Kuliah</option>
+          <option value="belanja">🛍️ Belanja</option>
+          <option value="selfcare">🧴 Self-Care</option>
+          <option value="janji">💌 Janji</option>
+          <option value="lainnya" selected>🎀 Lainnya</option>
+        </select>
+        <div class="datetime-wrap">
+          <input type="date" id="inputDate" class="mini-input" aria-label="Tanggal pengingat" />
+          <input type="time" id="inputTime" class="mini-input" aria-label="Jam pengingat" />
+        </div>
+        <button type="button" id="quickTodayBtn" class="mini-chip" title="Setel hari ini">Hari ini</button>
+        <button type="button" id="quickTomorrowBtn" class="mini-chip" title="Setel besok">Besok</button>
+      </div>
+
+      <!-- Chat Input Form -->
+      <form id="taskForm" class="chat-input-row">
+        <input
+          type="text"
+          id="taskInput"
+          class="chat-input"
+          placeholder="Tulis pengingat di sini (kayak chat WA)..."
+          autocomplete="off"
+          maxlength="160"
+          required
+        />
+        <button type="submit" class="send-btn" aria-label="Tambah pengingat" title="Simpan pengingat">
+          <span>💌</span>
+        </button>
+      </form>
+    </footer>
+  </div>
+
+  <!-- Celebration Pop-up Card -->
+  <div id="celebrationModal" class="celebration-toast hidden" role="status" aria-live="polite">
+    <div class="celebration-card">
+      <div class="celebration-stickers">🌸 🎀 💖</div>
+      <h2 id="celebrationTitle">Selamat cantik, sudah beres!</h2>
+      <p id="celebrationSubtitle">Keren banget sayang, satu tugas selesai dengan manis 💕</p>
+    </div>
+  </div>
+
+  <!-- Settings & Personalization Modal -->
+  <div id="settingsModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="settingsTitle">🎀 Personalisasi Molis</h2>
+        <button id="closeSettingsBtn" class="icon-btn" aria-label="Tutup pengaturan">✕</button>
+      </div>
+      <div class="modal-body">
+        <label class="field-label">
+          Nama Panggilan Cantik
+          <input type="text" id="settingNickname" class="modal-input" placeholder="contoh: Cantik, Sayang, atau Nama" maxlength="30" />
+        </label>
+        <label class="field-label">
+          Teks Utama Saat Tugas Beres
+          <input type="text" id="settingWinText" class="modal-input" placeholder="Selamat cantik, sudah beres!" maxlength="80" />
+        </label>
+        <label class="field-label">
+          Pesan Semangat Kustom (Opsional)
+          <input type="text" id="settingLoveNote" class="modal-input" placeholder="Tulis pesan manis untuk ditampilkan..." maxlength="120" />
+        </label>
+        <div class="modal-actions">
+          <button id="testCelebrationBtn" type="button" class="btn-secondary">🌸 Tes Efek Selebrasi</button>
+          <button id="saveSettingsBtn" type="button" class="btn-primary">Simpan 💖</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
